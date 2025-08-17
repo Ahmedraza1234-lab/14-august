@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>14 August – Pakistan Independence Day</title>
+  <meta name="description" content="A single‑file celebration page for Pakistan's Independence Day with moving flag background, anthem, fireworks, provinces, and heroes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --pak-green:#01411C; /* official dark green */
+      --pak-white:#ffffff;
+      --accent:#18a558;
+      --gold:#c9a227;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;
+      color:#0f172a;
+      background: var(--pak-green);
+      overflow-x:hidden;
+    }
+
+    /* ===== Waving Flag Background (pure CSS+SVG) ===== */
+    .flag-bg{
+      position:fixed; inset:0; z-index:-2; overflow:hidden; filter:contrast(105%) saturate(105%);
+      background: linear-gradient(90deg,var(--pak-white) 0 20%, var(--pak-green) 20% 100%);
+    }
+    .flag-bg::before{
+      content:""; position:absolute; inset:-10% -10%;
+      background: url('data:image/svg+xml;utf8,\
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">\
+         <rect width="800" height="500" fill="none"/>\
+         <g transform="translate(300,250)">\
+           <path fill="%23ffffff" d="M120,0a120,120 0 1,1 -240,0a120,120 0 1,1 240,0z M85,0a85,85 0 1,0 -170,0a85,85 0 1,0 170,0z"/>\
+           <polygon fill="%23ffffff" points="0,-60 14,-18 57,-18 22,7 35,49 0,24 -35,49 -22,7 -57,-18 -14,-18"/>\
+         </g>\
+        </svg>') center/40vmin no-repeat;
+      animation: wave 9s ease-in-out infinite;
+      opacity:0.35;
+      mix-blend-mode:screen;
+    }
+    @keyframes wave { 0%,100%{ transform: translateY(0) skewY(0deg);} 50%{ transform: translateY(-2%) skewY(2deg);} }
+
+    /* ===== Floating Confetti + Fireworks Canvas ===== */
+    canvas#fx { position:fixed; inset:0; z-index:-1; pointer-events:none; }
+
+    /* ===== Page Shell ===== */
+    header{
+      display:grid; place-items:center; text-align:center; padding:5rem 1rem 2rem; color:var(--pak-white);
+    }
+    header h1{ font-size:clamp(2rem,4.5vw,4rem); margin:0 0 .5rem; letter-spacing:.5px; text-shadow:0 2px 20px rgba(0,0,0,.35); }
+    header p{ margin:0; opacity:.95 }
+
+    .toolbar{ position:sticky; top:0; z-index:50; display:flex; gap:.5rem; justify-content:center; align-items:center; padding:.6rem; backdrop-filter: blur(8px) saturate(140%); background:rgba(1,65,28,.55); border-bottom:1px solid rgba(255,255,255,.15); }
+    .toolbar button, .toolbar a{
+      appearance:none; border:0; border-radius:999px; padding:.6rem 1rem; font-weight:600; cursor:pointer;
+      background:linear-gradient(180deg, #18a558, #128a46); color:#fff; box-shadow:0 6px 20px rgba(0,0,0,.25);
+      transition:transform .2s ease, box-shadow .2s ease, filter .2s ease; text-decoration:none;
+    }
+    .toolbar button:hover, .toolbar a:hover{ transform:translateY(-1px); box-shadow:0 10px 24px rgba(0,0,0,.35) }
+
+    main{ max-width:1200px; margin:2rem auto; padding:0 1rem 6rem; }
+
+    .grid{ display:grid; gap:1rem; }
+    .grid.cards{ grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+    .card{
+      background:rgba(255,255,255,.95); border-radius:1.5rem; padding:1rem; box-shadow:0 10px 30px rgba(0,0,0,.12);
+      border:1px solid rgba(15,23,42,.06); overflow:hidden; position:relative;
+    }
+    .card h3{ margin:.2rem 0 .6rem; font-size:1.15rem }
+    .chip{ display:inline-block; padding:.25rem .6rem; border-radius:999px; background:#eef7f0; color:#0b5131; font-weight:600; font-size:.8rem }
+
+    /* ===== Image Gallery (with gentle animation) ===== */
+    .gallery{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; }
+    .figure{ position:relative; overflow:hidden; border-radius:1.25rem; box-shadow:0 10px 26px rgba(0,0,0,.14); background:#fff; }
+    .figure img{ width:100%; height:240px; object-fit:cover; display:block; transform:scale(1.02); transition: transform .8s ease; }
+    .figure:hover img{ transform:scale(1.08) rotate(.2deg); }
+    .figure figcaption{ padding:.6rem .8rem .9rem; font-weight:600; }
+
+    /* ===== Anthem Player ===== */
+    .player{ display:flex; align-items:center; gap:.8rem; background:rgba(255,255,255,.95); border-radius:999px; padding:.35rem .5rem .35rem .35rem; box-shadow:0 8px 24px rgba(0,0,0,.18); width:fit-content; margin-inline:auto }
+    .player button{ border:0; background:var(--pak-green); color:#fff; width:42px; height:42px; border-radius:50%; font-weight:800; cursor:pointer }
+    .player small{ opacity:.8 }
+
+    /* ===== Provinces ===== */
+    .provinces{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem }
+    .province{ background:rgba(255,255,255,.97); border-radius:1rem; padding:1rem; border:1px solid rgba(15,23,42,.06); box-shadow:0 8px 20px rgba(0,0,0,.1) }
+    .province h4{ margin:.2rem 0 .5rem }
+
+    /* ===== Footer ===== */
+    footer{ text-align:center; color:#e8fff0; padding:3rem 1rem 4rem; }
+    footer .links{ display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center }
+
+    .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0 }
+  </style>
+</head>
+<body>
+  <!-- Moving flag background + effects canvas -->
+  <div class="flag-bg" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header>
+    <h1>Pakistan Independence Day — 14 August</h1>
+    <p>Unity • Faith • Discipline</p>
+  </header>
+
+  <nav class="toolbar" aria-label="Quick actions">
+    <button id="toggleFireworks" title="Toggle Fireworks">🎆 Fireworks</button>
+    <button id="burstOnce" title="Firework Burst">✨ Burst</button>
+    <a href="#anthem" title="Go to Anthem">🎵 Anthem</a>
+    <a href="#heroes" title="Go to Heroes">⭐ Heroes</a>
+    <a href="#provinces" title="Go to Provinces">🗺️ Provinces</a>
+    <a href="#army" title="Go to Pakistan Army">🎖️ Army</a>
+  </nav>
+
+  <main>
+    <!-- Anthem -->
+    <section id="anthem" class="card" aria-labelledby="anthemTitle">
+      <span class="chip">National Anthem</span>
+      <h3 id="anthemTitle">Qaumi Tarana — Pakistan National Anthem</h3>
+      <p>Place your <strong>anthem.mp3</strong> in the same folder as this page (or edit the source URL below). Click play to celebrate!</p>
+      <div class="player">
+        <button id="playPause" aria-label="Play/Pause">▶</button>
+        <audio id="anthemAudio" preload="auto">
+          <!-- Replace the src with your local or hosted anthem audio file -->
+          <source src="../Pakistan-National-Anthem.mp3" type="audio/mpeg" />
+        </audio>
+        <div>
+          <strong>Qaumi Tarana</strong>
+          <div><small>Composition: Ahmad G. Chagla • Lyrics: Hafeez Jullundhri</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Heroes / Founders with images (animated) -->
+    <section id="heroes" class="card" aria-labelledby="heroesTitle">
+      <span class="chip">Founders & National Figures</span>
+      <h3 id="heroesTitle">Leaders of the Nation</h3>
+      <div class="gallery">
+        <figure class="figure">
+          <img src="./Happy Birthday Quaid e Azam Muhammad Ali Jinnah 25….jpeg" alt="Quaid‑e‑Azam Muhammad Ali Jinnah" />
+          <figcaption>Founder: Quaid‑e‑Azam Muhammad Ali Jinnah</figcaption>
+        </figure>
+        <figure class="figure">
+          <img src="./6a116a2a-3760-4848-9c3d-db04e03b5465.jpeg" alt="Allama Muhammad Iqbal" />
+          <figcaption>National Poet: Dr. Allama Muhammad Iqbal</figcaption>
+        </figure>
+        <figure class="figure">
+          <img src="./Liaquat Ali Khan - Alchetron, The Free Social….jpeg" alt="Liaquat Ali Khan" />
+          <figcaption>First Prime Minister: Liaquat Ali Khan</figcaption>
+        </figure>
+       
+      </div>
+        </section>
+
+    <!-- Provinces -->
+    <section id="provinces" class="card" aria-labelledby="provTitle">
+      <span class="chip">Provinces</span>
+      <h3 id="provTitle">Pakistan — Five Provinces (Display)</h3>
+      <div class="provinces">
+       
+  
+        <figure class="figure">
+          <img src="./f967ed93-93c8-4ac6-9e27-7046ec0c7303.jpeg" alt= "Punjab" />
+          <figcaption> "PUNJAB"</figcaption>
+        </figure>
+       
+         <figure class="figure">
+          <img src="./A village in Tharparkar, Sindh, Pakistan_.jpeg" alt= "sindh" />
+          <figcaption> "SINDH"</figcaption>
+        </figure>
+       
+
+        <figure class="figure">
+          <img src="./Awesome beauty of Batakundi village jalkhand Naran….jpeg" alt= "kpk" />
+          <figcaption> "KPK"</figcaption>
+        </figure>
+       
+          <figure class="figure">
+          <img src="./82de3636-d36f-4113-89e6-31d574d8a8ef.jpeg" alt= "Balochistan" />
+          <figcaption> "BALOCHISTAN"</figcaption>
+        </figure>
+       
+          <figure class="figure">
+          <img src="./Ali Noori on Instagram_ “Machulo❣️ Blossom Gilgit….jpeg" alt= "Gilgit" />
+          <figcaption> "GILGIT BALTISTAN"</figcaption>
+        </figure>
+       
+        </div>
+    
+    </section>
+
+    <!-- Pakistan Army video playback -->
+    <section id="army" class="card" aria-labelledby="armyTitle">
+      <span class="chip">Pakistan Army</span>
+      <h3 id="armyTitle">Pakistan Army – Tribute</h3>
+     
+
+      <!-- Local MP4 playback (replace src with your own file path) -->
+      <video id="armyVideo" controls playsinline style="width:100%; border-radius:1rem; box-shadow:0 10px 26px rgba(0,0,0,.14)">
+        <source src="./This is PMA 🇵🇰  Pakistan Military Academy  Pak Army Edit... - Bilal YT 1 (1080p, h264).mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+
+      <details style="margin-top:.5rem">
+        <summary>Add a YouTube embed instead</summary>
+        <div style="position:relative; padding-top:56.25%; margin-top:.6rem; border-radius:1rem; overflow:hidden; box-shadow:0 10px 26px rgba(0,0,0,.14)">
+          <!-- Replace VIDEO_ID with the ID of your chosen video (e.g., https://youtube.com/watch?v=VIDEO_ID) -->
+         
+      </details>
+    </section>
+
+   <!-- National Symbols -->
+    <section id="National Symbols " class="card" aria-labelledby="provTitle">
+      <span class="chip">National Symbols </span>
+      <h3 id="provTitle">Pakistan —National Symbols  (Display)</h3>
+      <div class="National Symbols ">
+       
+  
+        <figure class="figure">
+          <img src="./c3ae92e4-736d-4f26-a255-4d9b4be6ff8e.jpeg" alt= "Markhor" />
+          <figcaption> "National Animal : MARKHOR"</figcaption>
+        </figure>
+       
+         <figure class="figure">
+          <img src="./a1aaefea-ec34-4abe-8c63-a87fd4d218dc.jpeg" alt= "Chakor" />
+          <figcaption> "National Bird : CHAKOR"</figcaption>
+        </figure>
+       
+
+        <figure class="figure">
+          <img src="./9ac771dc-b2d1-42e1-940a-420e2992b935.jpeg" alt= "Jasmine" />
+          <figcaption> "National Flower : JASMINE"</figcaption>
+        </figure>
+       
+          <figure class="figure">
+          <img src="./5502829c-f77f-48b2-a339-4edbd59a47da.jpeg" alt= "Biryani" />
+          <figcaption> "National Food : BIRYANI"</figcaption>
+        </figure>
+       
+          <figure class="figure">
+          <img src="./Mangues bien mûres.jpeg" alt= "Mango" />
+          <figcaption> "National Fruit : MANGO "</figcaption>
+        </figure>
+       
+        </div>
+    
+    </section>
+    
+     
+    </section>
+  </main>
+
+  <footer>
+    <div class="links">
+      <a class="toolbar" href="#top" style="text-decoration:none"><span style="color:#fff">⬆ Back to top</span></a>
+    </div>
+    <p>© 14 August Celebration Page</p>
+  </footer>
+
+  <script>
+    // ===== Simple Play/Pause for Anthem =====
+    const audio = document.getElementById('anthemAudio');
+    const playBtn = document.getElementById('playPause');
+    let isPlaying = false;
+    playBtn.addEventListener('click', async () => {
+      try{
+        if(!isPlaying){ await audio.play(); playBtn.textContent = '⏸'; }
+        else { audio.pause(); playBtn.textContent = '▶'; }
+        isPlaying = !isPlaying;
+      }catch(err){ alert('Unable to play audio. Please ensure anthem.mp3 exists or user interaction is allowed.'); }
+    });
+
+    // ===== Fireworks / Particles on Canvas =====
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let W, H, fireworksOn = true; resize();
+    window.addEventListener('resize', resize);
+    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+
+    class Particle{
+      constructor(x,y,angle,speed,hue){ this.x=x; this.y=y; this.vx=Math.cos(angle)*speed; this.vy=Math.sin(angle)*speed; this.life=80+Math.random()*40; this.hue=hue; this.alpha=1; this.size=1+Math.random()*2; }
+      update(){ this.life--; this.x+=this.vx; this.y+=this.vy; this.vy+=0.02; this.alpha = Math.max(0,this.life/120); }
+      draw(){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=this.alpha; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fillStyle = `hsl(${this.hue}, 100%, 60%)`; ctx.fill(); }
+    }
+
+    const particles=[];
+    function burst(x=W*Math.random(), y=H*(.2+.5*Math.random())){
+      const count = 120;
+      const hue = 130 + Math.random()*20; // green-ish
+      for(let i=0;i<count;i++){
+        const angle = (i/count)*Math.PI*2; const speed = 2+Math.random()*4;
+        particles.push(new Particle(x,y,angle,speed,hue));
+      }
+    }
+
+    // Auto-random fireworks
+    let t=0; function loop(){
+      ctx.clearRect(0,0,W,H);
+      if(fireworksOn && t%35===0) burst();
+      for(let i=particles.length-1;i>=0;i--){
+        const p = particles[i]; p.update(); p.draw(); if(p.life<=0) particles.splice(i,1);
+      }
+      t++; requestAnimationFrame(loop);
+    } loop();
+
+    // Controls
+    document.getElementById('toggleFireworks').addEventListener('click',()=>{ fireworksOn=!fireworksOn; });
+    document.getElementById('burstOnce').addEventListener('click',()=>burst(innerWidth/2, innerHeight*.35));
+
+    // Accessibility: pause fireworks if user prefers reduced motion
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(mq.matches){ fireworksOn=false; }
+  </script>
+</body>
+</html>
